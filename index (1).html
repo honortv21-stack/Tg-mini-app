@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>С Новым годом!</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Marck+Script&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{height:100%;overflow:hidden}
+body{background:radial-gradient(circle at 50% 0,#2b3573,#0b1030 60%,#060818);color:#fff;font:16px/1.45 system-ui,sans-serif;text-align:center;touch-action:manipulation}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+main{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:14px 20px calc(14px + env(safe-area-inset-bottom))}
+.hidden{display:none}
+h1{font:400 clamp(34px,10vw,46px)/1.1 'Marck Script',cursive;color:#ffe3a3;text-shadow:0 0 18px #ffb34788}
+#tree{width:100%;max-width:380px;flex:1;min-height:0;overflow:visible}
+.card{width:100%;max-width:380px;min-height:76px;display:flex;align-items:center;justify-content:center;padding:12px 16px;background:#ffffff14;border:1px solid #ffffff26;border-radius:18px}
+.spot,#star{cursor:pointer}
+.ring,.ball,#star{transform-box:fill-box;transform-origin:center}
+.ring{animation:pulse 1.3s infinite}
+.ball{animation:pop .5s}
+.light{opacity:.25}
+.lit .light{animation:blink 1.2s infinite}
+#star.ready{animation:glow .9s infinite;filter:drop-shadow(0 0 10px #ffd84d)}
+@keyframes pulse{50%{transform:scale(1.7);opacity:.35}}
+@keyframes glow{50%{transform:scale(1.3)}}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.4)}}
+@keyframes blink{50%{opacity:1}}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+main{animation:rise .9s}
+#map{width:100%;max-width:380px;flex:0 1 300px;min-height:0}
+#cards{width:100%;display:flex;flex-direction:column;align-items:center;gap:10px}
+.coupon{position:relative;overflow:hidden;height:82px;flex:none}
+.coupon canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#hug{--p:0%;width:150px;height:150px;padding:0;border-radius:50%;font-size:72px;background:conic-gradient(#ff4d6d var(--p),#ffffff22 0);touch-action:none;-webkit-touch-callout:none}
+#btns{display:flex;gap:28px;align-items:center;min-height:90px}
+button{font:600 18px system-ui;border:0;border-radius:99px;padding:14px 30px;color:#3a1d00;background:linear-gradient(135deg,#ffe29a,#ffad42);transition:transform .25s}
+#no{background:#3b4270;color:#fff;position:relative;z-index:4;white-space:nowrap}
+small{opacity:.6}
+</style>
+</head>
+<body>
+<main id="s1">
+  <h1>Лера, наряди нашу ёлку</h1>
+  <p id="sub">Нажимай на огоньки: 0 из 7</p>
+  <svg id="tree" viewBox="0 0 300 345">
+    <rect x="135" y="295" width="30" height="42" rx="5" fill="#76492c"/>
+    <g stroke-width="14" stroke-linejoin="round">
+      <path d="M150 150L275 300H25Z" fill="#12603f" stroke="#12603f"/>
+      <path d="M150 90L245 222H55Z" fill="#177550" stroke="#177550"/>
+      <path d="M150 45L215 142H85Z" fill="#1e8b60" stroke="#1e8b60"/>
+    </g>
+    <polygon id="star" fill="#737899"/>
+  </svg>
+  <div class="card" id="msg">В каждом огоньке спрятано кое-что для тебя ✨</div>
+</main>
+
+<main id="s2" class="hidden">
+  <h1 id="title"></h1>
+  <p id="timer"></p>
+  <div class="card" id="letter"></div>
+  <p><b id="q"></b></p>
+  <div id="btns"><button id="yes">Да 💛</button><button id="no">Нет</button></div>
+  <button class="hidden" id="go3" data-to="s3">Кстати, о расстоянии 🗺️</button>
+  <small>Нажимай на небо, будут салюты 🎆</small>
+</main>
+
+<main id="s3" class="hidden">
+  <h1>Между нами 245 км</h1>
+  <svg id="map" viewBox="-12 -8 322 275" fill="#fff" font-size="13" text-anchor="middle">
+    <path id="by" fill="#ffffff12" stroke="#9fb4ff" stroke-width="1.5" stroke-linejoin="round"/>
+    <path id="route" d="M25 134Q81 60 137 122" fill="none" stroke="#ffe29a" stroke-width="2.5" stroke-dasharray="5 5"/>
+    <circle cx="25" cy="134" r="5" fill="#4cc9f0"/><circle cx="137" cy="122" r="5" fill="#ff4d6d"/>
+    <text x="30" y="154">Гродно, я</text><text x="145" y="143">Минск, Лера</text>
+    <g id="car" transform="translate(25 134)"><text font-size="24" transform="scale(-1 1)">🚗</text></g>
+  </svg>
+  <p id="km">Сократи расстояние: жми на кнопку</p>
+  <button id="drive">Поехали к Лере 🚗</button>
+  <button class="hidden" id="go4" data-to="s4">Что будет 3 января? 🎁</button>
+  <p id="meet"></p>
+</main>
+
+<main id="s4" class="hidden">
+  <h1>Твои билетики на 3 января</h1>
+  <p>Сотри каждый пальцем</p>
+  <div id="cards"></div>
+  <button class="hidden" id="go5" data-to="s5">И последнее 🤗</button>
+</main>
+
+<main id="s5" class="hidden">
+  <h1>Обними меня через 245 км</h1>
+  <p id="hugText">Зажми сердце и не отпускай</p>
+  <button id="hug">🤍</button>
+  <button class="hidden" id="reply">Отправить ответ 💌</button>
+</main>
+<canvas id="fx"></canvas>
+
+<script>
+// ===== НАСТРОЙ ПОД СЕБЯ =====
+const NAME = "Лера";
+const MY_USERNAME = "";   // твой ник в Telegram без @, чтобы ответ пришёл тебе
+const MEET = new Date(2027, 0, 3, 12, 0);   // когда приезжаешь (3 января, 12:00)
+const COUPONS = [
+  "🤗 Обнимашки без лимита",
+  "☕ Свидание с какао и прогулка по вечернему Минску",
+  "🎬 Ты выбираешь фильм. Даже тот самый"
+];
+const WISHES = [          // ровно 7
+  "Пусть в 2027-м ты улыбаешься так часто, что щёки будут болеть 😊",
+  "Твой смех — мой любимый звук. Он лучше боя курантов 🔔",
+  "Официально: ты красивее всех гирлянд в Минске 💡",
+  "С тобой даже обычный вторник похож на праздник 🎉",
+  "Пусть сбудется то желание, о котором ты никому не говоришь 🤫",
+  "Желаю, чтобы в 2027-м между нами почаще было 0 км 📍",
+  "Обещаю обнимать чаще и делиться едой. Почти всегда 🍕"
+];
+const LETTER = "Лерочка, эту ночь мы встречаем в разных городах, но мыслями я рядом. Спасибо, что ты у меня есть. Пусть год Огненной Козы принесёт тебе тепло, удачу и море счастья 🐐🔥";
+const QUESTION = "Проведём 2027-й вместе?";
+const ANSWER = "Ура! Это лучший подарок ❤️ С тебя поцелуй 3 января.";
+// ============================
+
+const $ = id => document.getElementById(id);
+const COLORS = ['#ff4d6d','#ffd166','#4cc9f0','#c77dff','#ff9f1c','#f72585','#80ed99'];
+const tg = window.Telegram?.WebApp;
+if (tg) {
+  tg.ready(); tg.expand();
+  try { tg.setHeaderColor('#2b3573'); tg.setBackgroundColor('#060818'); tg.disableVerticalSwipes(); } catch (e) {}
+}
+const buzz = (type = 'light') => {
+  try { type === 'success' ? tg.HapticFeedback.notificationOccurred(type) : tg.HapticFeedback.impactOccurred(type); } catch (e) {}
+};
+
+// Ёлка
+const tree = $('tree'), star = $('star');
+function el(tag, attrs, parent = tree) {
+  const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  return parent.appendChild(e);
+}
+star.setAttribute('points', [...Array(10)].map((_, i) => {
+  const a = i * Math.PI / 5 - Math.PI / 2, r = i % 2 ? 11 : 25;
+  return `${150 + r * Math.cos(a)},${36 + r * Math.sin(a)}`;
+}).join(' '));
+
+[[103,130,192,108],[85,212,208,175],[55,285,228,246]].forEach(([x1,y1,x2,y2]) => {
+  for (let i = 0; i < 10; i++) {
+    const t = i / 9;
+    el('circle', {cx: x1 + (x2 - x1) * t, cy: y1 + (y2 - y1) * t + Math.sin(t * Math.PI) * 10, r: 3.5, fill: COLORS[i % 7], class: 'light'})
+      .style.animationDelay = (i % 4) * .3 + 's';
+  }
+});
+
+let found = 0;
+[[150,92],[127,137],[177,173],[113,198],[192,244],[93,266],[153,274]].forEach(([x,y], i) => {
+  const g = el('g', {class: 'spot', transform: `translate(${x} ${y})`});
+  el('circle', {r: 20, fill: 'transparent'}, g);
+  const ring = el('circle', {r: 6, fill: '#fff3c4', class: 'ring'}, g);
+  g.addEventListener('pointerdown', () => {
+    if (g.dataset.done) return;
+    g.dataset.done = 1;
+    ring.remove();
+    const ball = el('g', {class: 'ball'}, g);
+    el('rect', {x: -3, y: -16, width: 6, height: 6, fill: '#ffe29a'}, ball);
+    el('circle', {r: 13, fill: COLORS[i]}, ball);
+    el('circle', {cx: -4, cy: -4, r: 3.5, fill: '#fff', opacity: .65}, ball);
+    $('msg').textContent = WISHES[found++];
+    $('sub').textContent = found < 7 ? `Нажимай на огоньки: ${found} из 7` : 'А теперь зажги звезду ⭐';
+    if (found === 7) { star.classList.add('ready'); star.setAttribute('fill', '#ffd84d'); }
+    buzz();
+  });
+});
+
+star.addEventListener('pointerdown', () => {
+  if (found < 7) { $('msg').textContent = 'Сначала найди все огоньки 😉'; return; }
+  if (tree.classList.contains('lit')) return;
+  tree.classList.add('lit');
+  buzz('success');
+  for (let i = 0; i < 7; i++) setTimeout(burst, i * 350);
+  setTimeout(() => { $('s1').classList.add('hidden'); $('s2').classList.remove('hidden'); }, 3000);
+});
+
+// Финал
+$('title').innerHTML = `С Новым годом,<br>${NAME}!`;
+$('letter').textContent = LETTER;
+$('q').textContent = QUESTION;
+
+const midnight = new Date(2027, 0, 1);
+function tick() {
+  const s = Math.floor((midnight - Date.now()) / 1000);
+  $('timer').textContent = s > 0
+    ? '⏳ До 2027-го: ' + [s / 3600, s / 60 % 60, s % 60].map(n => String(Math.floor(n)).padStart(2, '0')).join(':')
+    : '🥂 2027-й уже здесь!';
+}
+tick(); setInterval(tick, 1000);
+
+// Убегающая кнопка «Нет»
+const no = $('no'), yes = $('yes');
+const TAUNTS = ['Точно?', 'Не поймаешь 😜', 'Ой, мимо!', 'Подумай ещё', 'Жми «Да» 💛'];
+let tries = 0;
+no.addEventListener('pointerdown', e => {
+  e.preventDefault(); e.stopPropagation();
+  buzz('medium');
+  no.textContent = TAUNTS[tries++ % TAUNTS.length];
+  yes.style.transform = `scale(${Math.min(1 + tries * .1, 1.6)})`;
+  no.style.position = 'fixed';
+  no.style.left = 10 + Math.random() * Math.max(0, innerWidth - no.offsetWidth - 20) + 'px';
+  no.style.top = 40 + Math.random() * Math.max(0, innerHeight - no.offsetHeight - 80) + 'px';
+});
+yes.addEventListener('click', () => {
+  buzz('success');
+  $('btns').remove(); no.remove();
+  $('go3').classList.remove('hidden');
+  $('q').textContent = ANSWER;
+  hearts();
+  for (let i = 0; i < 12; i++) setTimeout(burst, i * 250);
+});
+$('s2').addEventListener('pointerdown', e => {
+  if (e.target.tagName !== 'BUTTON') { burst(e.clientX, e.clientY); buzz(); }
+});
+
+// Переходы
+const show = id => document.querySelectorAll('main').forEach(m => m.classList.toggle('hidden', m.id !== id));
+document.querySelectorAll('[data-to]').forEach(b => b.onclick = () => show(b.dataset.to));
+const reveal = id => $(id).classList.remove('hidden');
+
+// Карта Беларуси (упрощённый контур: долгота,широта)
+$('by').setAttribute('d', 'M' + '26.6,55.7 27.6,55.8 28.2,56.2 29.4,55.7 30.9,55.6 30.8,54.8 31.8,54.1 32.7,53.4 31.4,53.2 31.8,52.1 30.9,52.1 30.6,51.3 29.3,51.4 27.2,51.8 25.7,51.9 23.6,51.5 23.7,52.1 23.2,52.3 23.9,52.7 23.9,53.2 23.5,53.95 24.8,54 25.7,54.3 25.6,54.6 26.8,55.3'
+  .split(' ').map(p => { const [lon, lat] = p.split(',').map(Number); return [(lon - 23) * 30, (56.3 - lat) * 51]; }).join('L') + 'Z');
+
+let step = 0;
+$('drive').onclick = () => {
+  step++;
+  const r = $('route'), p = r.getPointAtLength(r.getTotalLength() * step / 20);
+  $('car').setAttribute('transform', `translate(${p.x} ${p.y})`);
+  $('km').textContent = `Осталось ${Math.round(245 * (1 - step / 20))} км, жми ещё!`;
+  buzz('medium');
+  if (step === 20) {
+    $('km').textContent = 'Доехали! 3 января будет по-настоящему 🤍';
+    $('drive').classList.add('hidden');
+    reveal('go4');
+    for (let i = 0; i < 6; i++) setTimeout(burst, i * 300);
+  }
+};
+
+function meet() {
+  const s = Math.floor((MEET - Date.now()) / 1000);
+  $('meet').textContent = s > 0
+    ? `До встречи: ${s / 86400 | 0} дн ${s % 86400 / 3600 | 0} ч ${s % 3600 / 60 | 0} мин ${s % 60} сек`
+    : 'Мы уже вместе 🤍';
+}
+meet(); setInterval(meet, 1000);
+
+// Стирающиеся билетики
+let opened = 0;
+COUPONS.forEach(text => {
+  const box = document.createElement('div'), cover = document.createElement('canvas');
+  box.className = 'card coupon'; box.textContent = text;
+  cover.width = 320; cover.height = 80;
+  box.append(cover); $('cards').append(box);
+  const x = cover.getContext('2d'), seen = new Set();
+  x.fillStyle = '#e8b85c'; x.fillRect(0, 0, 320, 80);
+  x.fillStyle = '#3a1d00'; x.font = '600 20px system-ui'; x.textAlign = 'center';
+  x.fillText('Сотри меня ✨', 160, 47);
+  x.globalCompositeOperation = 'destination-out';
+  cover.onpointerdown = cover.onpointermove = e => {
+    if (!cover.isConnected || (e.pointerType === 'mouse' && !e.buttons)) return;
+    const r = cover.getBoundingClientRect();
+    const px = (e.clientX - r.left) * 320 / r.width, py = (e.clientY - r.top) * 80 / r.height;
+    x.beginPath(); x.arc(px, py, 22, 0, 7); x.fill();
+    seen.add(`${px / 40 | 0}-${py / 40 | 0}`);
+    if (seen.size > 8) {
+      cover.remove(); buzz('success');
+      if (++opened === COUPONS.length) reveal('go5');
+    }
+  };
+});
+
+// Объятие на расстоянии
+const hug = $('hug');
+let hugTimer, hugP = 0;
+hug.onpointerdown = () => {
+  if (hugP >= 100) return;
+  clearInterval(hugTimer);
+  hugTimer = setInterval(() => {
+    hugP += 2;
+    hug.style.setProperty('--p', hugP + '%');
+    if (hugP % 14 === 0) buzz('heavy');
+    if (hugP === 100) {
+      clearInterval(hugTimer);
+      hug.textContent = '🤗';
+      $('hugText').textContent = 'Объятие доставлено в Гродно. Быстрее любого поезда!';
+      reveal('reply'); hearts(); buzz('success');
+    }
+  }, 50);
+};
+hug.onpointerup = hug.onpointercancel = hug.onpointerleave = () => {
+  clearInterval(hugTimer);
+  if (hugP < 100) { hugP = 0; hug.style.setProperty('--p', '0%'); }
+};
+hug.oncontextmenu = e => e.preventDefault();
+
+$('reply').onclick = () => {
+  const text = encodeURIComponent('Обнимаю тебя из Минска 🤗 Жду 3 января!');
+  const url = MY_USERNAME
+    ? `https://t.me/${MY_USERNAME}?text=${text}`
+    : `https://t.me/share/url?url=${encodeURIComponent(location.origin + location.pathname)}&text=${text}`;
+  tg ? tg.openTelegramLink(url) : window.open(url);
+};
+
+// Снег, салюты, сердечки
+const cv = $('fx'), c = cv.getContext('2d');
+let W, H, parts = [];
+function resize() {
+  const d = devicePixelRatio || 1;
+  W = innerWidth; H = innerHeight;
+  cv.width = W * d; cv.height = H * d;
+  c.setTransform(d, 0, 0, d, 0, 0);
+}
+addEventListener('resize', resize); resize();
+const snow = [...Array(70)].map(() => ({x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.8 + .7, v: Math.random() * .7 + .3}));
+
+function burst(x, y) {
+  if (x === undefined) { x = W * (.15 + Math.random() * .7); y = H * (.12 + Math.random() * .4); }
+  const color = COLORS[Math.floor(Math.random() * 7)];
+  for (let i = 0; i < 60; i++) {
+    const a = Math.random() * 7, s = Math.random() * 4 + 1;
+    parts.push({x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1, color});
+  }
+}
+function hearts() {
+  for (let i = 0; i < 45; i++)
+    parts.push({x: Math.random() * W, y: H + Math.random() * 200, vx: Math.random() - .5, vy: -(Math.random() * 5 + 4), life: 1.6, heart: true});
+}
+(function frame() {
+  c.clearRect(0, 0, W, H);
+  c.fillStyle = '#fff'; c.globalAlpha = .7;
+  for (const f of snow) {
+    f.y += f.v; f.x += Math.sin(f.y / 40) * .4;
+    if (f.y > H) { f.y = -4; f.x = Math.random() * W; }
+    c.beginPath(); c.arc(f.x, f.y, f.r, 0, 7); c.fill();
+  }
+  parts = parts.filter(p => p.life > 0);
+  for (const p of parts) {
+    p.x += p.vx; p.y += p.vy;
+    p.vy += p.heart ? .02 : .05;
+    p.life -= p.heart ? .008 : .016;
+    c.globalAlpha = Math.max(0, Math.min(1, p.life));
+    if (p.heart) { c.font = '22px serif'; c.fillText('❤️', p.x, p.y); }
+    else { c.fillStyle = p.color; c.beginPath(); c.arc(p.x, p.y, 2.3, 0, 7); c.fill(); }
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
